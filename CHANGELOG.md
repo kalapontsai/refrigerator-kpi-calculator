@@ -81,6 +81,7 @@ skills/compressor_kpi_calculate/
 | **v1.1** | 2026-07-09 09:30 | 修正三大 KPI 公式:SC → `COND-mid − COND-out`,TD → `F − EV-in`,SH 不取絕對值 |
 | **v1.2** | 2026-07-09 09:45 | 新增 3 個極限 KPI(T<sub>Dis,max</sub> / SH<sub>suction</sub> / 防結露 ΔT<sub>safety</sub>),NLM 交叉驗證 |
 | **v1.2.1** | 2026-07-09 20:38 | 文件一致性修正:(1) 取樣時間統一為末 10 分鐘 (2) TD_evap 公式修正 (3) SH_evap 不取絕對值 (4) SC 公式舊版殘留清理 (5) CHANGELOG 版本聲明統一 |
+| **v1.2.2** | 2026-07-09 20:54 | + GitHub 首次推送記錄 (§八) |
 
 ## 四、CLI 使用範例
 
@@ -136,7 +137,32 @@ python3 -m skills.compressor_kpi_calculate.scripts.build_report \
 | `notebooklm` | 知識庫查詢 | ✅ NLM 諮詢整合 |
 | `gx20-api` | 即時資料擷取 | △ 不直接整合,但可串接 |
 
+## 八、GitHub 推送記錄 (2026-07-09 20:54)
+
+### 8.1 首次推送
+
+- **Repo**: https://github.com/kalapontsai/refrigerator-kpi-calculator
+- **當時版本**: v1.2.1 (commit `1762c22`)
+- **檔案**: 16 檔 / 4,396 行
+- **Branch**: `main`
+
+### 8.2 推送流程
+
+1. 本地 `git init` + 預設 branch `main`
+2. 寫 `.gitignore` (排除 `__pycache__` / `.pyc` / IDE 檔)
+3. 清掉 `__pycache__` 避免 binary 進 commit
+4. `git add .` + `git commit`
+5. `git remote add origin https://github.com/kalapontsai/refrigerator-kpi-calculator.git`
+6. 透過 `git -c credential.helper='!f() { ... }; f'` 從 `~/.config/gh/hosts.yml` 取出 PAT 一次性 push,**不入 shell history**
+7. 驗證 SHA 一致 + `web_fetch` GitHub 端確認 README / 版本 / 公式顯示正確
+
+### 8.3 安全備註
+
+- PAT 從 `~/.config/gh/hosts.yml` 取出,透過 credential helper inline 給,不進 history
+- **不**用 `git push https://TOKEN@github.com/...` 寫進 remote URL (會把 PAT 永久寫入 `.git/config`)
+- **不**改寫 `.git/config` 的 remote URL,後續 push 仍可用 gh credential helper
+
 ---
 
-**版本**: v1.2.1 (2026-07-09 20:38,文件一致性修正完成)
-**作者**: 三寶 (依大大 2026-07-09 工作交付 + 修正指令)
+**版本**: v1.2.2 (2026-07-09 20:54,加上 GitHub push 紀錄)
+**作者**: 三寶 (依大大 2026-07-09 工作交付 + 修正指令 + push 指令)
