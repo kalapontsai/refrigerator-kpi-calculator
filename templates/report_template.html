@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{TITLE}</title>
+<!-- Emoji fallback (若本地無 emoji 字型,使用 Google Fonts Emoji) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=swap" rel="stylesheet">
+<style>
+  /* ========== 冰箱製冷 KPI 報告樣式 ==========
+     compressor_kpi_calculate v1.0 報告 HTML 樣本 (2026-07-09 建立)
+     設計目標:
+     - 列印友善 (A4 直印, 寬度上限 1100px)
+     - 表格清晰, 數字對齊
+     - KPI 顏色分級 (甜蜜點 = 綠, 邊界 = 橘, NG = 紅, N/A = 灰)
+     - 保留 <sub>/<sup> HTML (markdown 已內嵌)
+  =============================================== */
+
+  :root {
+    --c-text:        #1a1a1a;
+    --c-text-mute:   #555;
+    --c-border:      #d0d0d0;
+    --c-bg:          #fafafa;
+    --c-table-head:  #2c3e50;
+    --c-table-stripe:#f4f6f8;
+    --c-ok:          #2e7d32;   /* 綠 */
+    --c-warn:        #e65100;   /* 橘 */
+    --c-ng:          #c62828;   /* 紅 */
+    --c-na:          #757575;   /* 灰 */
+    --c-link:        #1565c0;
+    --code-bg:       #f3f3f3;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "Segoe UI", "Microsoft JhengHei",
+                 "PingFang TC", "Helvetica Neue", sans-serif,
+                 "Apple Color Emoji", "Segoe UI Emoji",
+                 "Noto Color Emoji", sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--c-text);
+    background: #fff;
+    padding: 24px 32px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  /* ---- 標題 ---- */
+  h1 {
+    font-size: 28px;
+    color: var(--c-table-head);
+    border-bottom: 3px solid var(--c-table-head);
+    padding-bottom: 8px;
+    margin-top: 0;
+  }
+  h2 {
+    font-size: 22px;
+    color: var(--c-table-head);
+    border-bottom: 1px solid var(--c-border);
+    padding: 12px 0 6px;
+    margin-top: 36px;
+  }
+  h3 {
+    font-size: 17px;
+    color: #34495e;
+    margin-top: 24px;
+    margin-bottom: 8px;
+  }
+  h4 {
+    font-size: 15px;
+    color: #455a64;
+    margin-top: 18px;
+    margin-bottom: 6px;
+  }
+  h1, h2, h3, h4 { font-weight: 600; }
+
+  /* ---- 引言/小字 ---- */
+  blockquote {
+    border-left: 4px solid var(--c-table-head);
+    background: var(--c-bg);
+    margin: 12px 0;
+    padding: 10px 16px;
+    color: var(--c-text-mute);
+    font-size: 13px;
+  }
+  blockquote p { margin: 4px 0; }
+
+  /* ---- 段落 ---- */
+  p { margin: 8px 0; }
+  ul, ol { padding-left: 28px; }
+  li { margin: 4px 0; }
+
+  /* ---- 表格 ---- */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 13px;
+  }
+  thead th {
+    background: var(--c-table-head);
+    color: #fff;
+    text-align: left;
+    padding: 8px 12px;
+    font-weight: 600;
+    border: 1px solid var(--c-table-head);
+  }
+  tbody td {
+    padding: 7px 12px;
+    border: 1px solid var(--c-border);
+    vertical-align: top;
+  }
+  tbody tr:nth-child(even) { background: var(--c-table-stripe); }
+  tbody tr:hover { background: #e8f0f5; }
+  /* 數字靠右 */
+  td:has(> sub),
+  td:has(> sup) { text-align: right; font-variant-numeric: tabular-nums; }
+
+  /* ---- 顏色標記 (KPI 判定) ---- */
+  .verdict-ok    { color: var(--c-ok);   font-weight: 600; }
+  .verdict-warn  { color: var(--c-warn); font-weight: 600; }
+  .verdict-ng    { color: var(--c-ng);   font-weight: 600; }
+  .verdict-na    { color: var(--c-na);   font-weight: 600; font-style: italic; }
+
+  /* ---- 代碼 ---- */
+  code {
+    background: var(--code-bg);
+    padding: 1px 6px;
+    border-radius: 3px;
+    font-family: "JetBrains Mono", Consolas, "Courier New", monospace;
+    font-size: 12.5px;
+  }
+  pre {
+    background: var(--code-bg);
+    padding: 12px 16px;
+    border-radius: 4px;
+    overflow-x: auto;
+    font-size: 12.5px;
+  }
+  pre code { background: none; padding: 0; }
+
+  /* ---- 連結 ---- */
+  a { color: var(--c-link); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* ---- KPI 卡片 (極限 KPI 用) ---- */
+  .kpi-card {
+    display: inline-block;
+    border: 1px solid var(--c-border);
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin: 6px;
+    background: var(--c-table-stripe);
+    min-width: 180px;
+  }
+  .kpi-card .label { font-size: 12px; color: var(--c-text-mute); }
+  .kpi-card .value { font-size: 20px; font-weight: 600; color: var(--c-table-head); }
+  .kpi-card .verdict { font-size: 12px; margin-top: 4px; }
+
+  /* ---- 列印優化 ---- */
+  @media print {
+    body { padding: 0; font-size: 11px; }
+    h1 { font-size: 20px; }
+    h2 { font-size: 16px; page-break-after: avoid; }
+    h3 { font-size: 13px; page-break-after: avoid; }
+    table { font-size: 10px; page-break-inside: avoid; }
+    thead { display: table-header-group; }
+    tr { page-break-inside: avoid; }
+  }
+
+  /* ---- 水平線 ---- */
+  hr {
+    border: none;
+    border-top: 1px dashed var(--c-border);
+    margin: 24px 0;
+  }
+</style>
+</head>
+<body>
+
+{BODY}
+
+<footer style="margin-top: 40px; padding-top: 12px; border-top: 1px solid var(--c-border);
+               font-size: 11px; color: var(--c-text-mute); text-align: center;">
+  <p style="margin: 4px 0;">compressor_kpi_calculate 規範 v1.0 — 三寶家用冰箱設計工程師</p>
+  <p style="margin: 4px 0;">生成: {DATE} — 樣板: templates/report_template.html</p>
+</footer>
+
+</body>
+</html>

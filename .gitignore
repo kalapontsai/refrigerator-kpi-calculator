@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Output (不會 commit 客戶端 CSV)
+*.csv.tmp
+outputs/
+
+# 環境
+.env
+.env.local
+venv/
+.venv/
+
+# 測試快取
+.pytest_cache/
+.coverage
+htmlcov/
+
+# NotebookLM/敏感資料
+*.notebooklm/
+storage_state.json
